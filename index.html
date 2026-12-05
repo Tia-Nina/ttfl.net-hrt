@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -12,8 +12,9 @@
     <title>HRT Recorder</title>
     <style>html{background:#fff}html[data-theme=dark]{background:#1d232a}</style>
     <script>
-      // 在样式生效前先按上次保存的主题设置 data-theme，避免深色模式闪白（FOUC）
+      // 首次打开跟随设备明暗模式；之后优先使用用户已保存的主题。
       ;(function () {
+        var savedTheme = null
         try {
           var keys = ['hrt-recorder-data-v3', 'hrt-recorder-data-v2']
           for (var i = 0; i < keys.length; i++) {
@@ -21,17 +22,21 @@
             if (!raw) continue
             var theme = (JSON.parse(raw) || {}).settings
             if (theme && theme.theme) {
-              document.documentElement.dataset.theme = theme.theme
-              return
+              savedTheme = theme.theme
+              break
             }
           }
         } catch (e) {
-          /* 读不到就用默认浅色 */
+          /* 存储不可用时仍按设备主题初始化 */
         }
+        var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        var activeTheme = savedTheme || (systemDark ? 'dark' : 'light')
+        document.documentElement.dataset.theme = activeTheme
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', activeTheme === 'dark' ? '#1d232a' : '#ffffff')
       })()
     </script>
-    <script type="module" crossorigin src="/assets/index-BkY72OhO.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-OnaUXRgL.css">
+    <script type="module" crossorigin src="/assets/index-XVRYaZw7.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CkjzBaTm.css">
   </head>
   <body>
     <div id="root"></div>
